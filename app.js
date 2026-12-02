@@ -905,7 +905,12 @@ async function save(){
       keepLocal(payload);
       toast('נשמר ב־GitHub ✓');
     } else {
-      download(JSON.stringify(payload), 'data.enc.json');
+      // no GitHub connection here (e.g. the preview inside Claude): nothing is saved – say so and keep the changes open
+      const preview = !/github\.io$|^localhost$|^127\./.test(location.hostname);
+      toast(preview ? 'זו תצוגה מקדימה בתוך Claude – כאן אי אפשר לשמור. כדי לשמור, פתחו את האפליקציה בכתובת הרגילה (ronen1m.github.io/FamilyView).'
+                    : 'המכשיר הזה לא מחובר ל־GitHub, ולכן אי אפשר לשמור. מחברים בהגדרות ← ״סנכרון עם GitHub״.', 7000);
+      btn.disabled = false; btn.textContent = 'שמירה';
+      return;
     }
     S.dirty = false; $('#savebar').hidden = true; render();
   } catch (e) { toast(navigator.onLine === false || /חיבור/.test(e.message) ? 'אין חיבור לאינטרנט – השינויים נשארים פתוחים. שמרו שוב כשהחיבור יחזור.' : (/בוטלה/.test(e.message) ? e.message : 'השמירה נכשלה: ' + e.message + (/40[13]/.test(e.message) ? '. בדקו את פרטי GitHub בהגדרות.' : '. נסו שוב בעוד רגע.')), 5000); }
